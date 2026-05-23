@@ -1,0 +1,38 @@
+<% content_for :title, @movie.title %>
+
+<% if notice.present? %>
+  <p class="alert alert-success"><%= notice %></p>
+<% end %>
+
+<article class="movie-detail">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Detalhes do filme</p>
+      <h1><%= @movie.title %></h1>
+    </div>
+
+    <div class="button-row">
+      <%= link_to "Voltar", movies_path, class: "btn btn-secondary" %>
+      <%= link_to "Editar", edit_movie_path(@movie), class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <dl class="details-list">
+    <div>
+      <dt>Classificação</dt>
+      <dd><%= @movie.rating.presence || "N/A" %></dd>
+    </div>
+
+    <div>
+      <dt>Data de lançamento</dt>
+      <dd><%= @movie.release_date&.strftime("%d/%m/%Y") || "Sem data" %></dd>
+    </div>
+
+    <div>
+      <dt>Descrição</dt>
+      <dd><%= simple_format(@movie.description.presence || "Nenhuma descrição informada.") %></dd>
+    </div>
+  </dl>
+
+  <%= button_to "Excluir filme", @movie, method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: "Excluir #{@movie.title}?" } } %>
+</article>

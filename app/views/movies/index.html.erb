@@ -1,0 +1,65 @@
+<% content_for :title, "RottenPotatoes" %>
+
+<div class="page-header">
+  <div>
+    <p class="eyebrow">RottenPotatoes</p>
+    <h1>Todos os filmes</h1>
+  </div>
+
+<%= link_to "Adicionar filme", new_movie_path, class: "btn btn-primary" %>
+</div>
+
+<% if notice.present? %>
+  <p class="alert alert-success"><%= notice %></p>
+<% end %>
+
+<%= form_tag movies_path, method: :get, class: "ratings-filter" do %>
+  <%= hidden_field_tag :ratings_submitted, "1" %>
+  <%= hidden_field_tag :sort, @sort if @sort.present? %>
+  <% @all_ratings.each do |rating| %>
+    <label for="ratings_<%= rating %>">
+      <%= check_box_tag "ratings[#{rating}]", "1", @selected_ratings.include?(rating), id: "ratings_#{rating}" %>
+      <%= rating %>
+    </label>
+  <% end %>
+  <%= submit_tag "Refresh", id: "ratings_submit", class: "btn btn-secondary" %>
+<% end %>
+
+<table class="table movie-table">
+  <thead>
+    <tr>
+      <th class="<%= "highlight" if params[:sort] == "title" %>">
+        <%= link_to "Título", movies_path(sort: "title"), id: "title_header" %>
+      </th>
+      <th>Classificação</th>
+      <th class="<%= "highlight" if params[:sort] == "release_date" %>">
+        <%= link_to "Data de lançamento", movies_path(sort: "release_date"), id: "release_date_header" %>
+      </th>
+      <th>Descrição</th>
+      <th class="actions">Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @movies.each do |movie| %>
+      <tr>
+        <td class="<%= "highlight" if params[:sort] == "title" %>">
+          <%= link_to movie.title, movie, class: "movie-title" %>
+        </td>
+        <td><span class="badge"><%= movie.rating.presence || "N/A" %></span></td>
+        <td class="<%= "highlight" if params[:sort] == "release_date" %>">
+          <%= movie.release_date&.strftime("%d/%m/%Y") || "Sem data" %>
+        </td>
+        <td><%= truncate(movie.description, length: 90) %></td>
+        <td class="actions">
+          <%= link_to "Ver", movie, class: "btn btn-secondary btn-sm" %>
+          <%= link_to "Editar", edit_movie_path(movie), class: "btn btn-secondary btn-sm" %>
+          <%= button_to "Excluir", movie, method: :delete, class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: "Excluir #{movie.title}?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<% if @movies.empty? %>
+  <p class="empty-state">Nenhum filme cadastrado ainda.</p>
+<% end %>
